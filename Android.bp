@@ -474,6 +474,7 @@ android_library {
         "launcher-executors-module",
         "libGoogleFeed",
         "org.lineageos.platform",
+        "chaldea.seraphixgoogle",
     ],
     manifest: "AndroidManifest-common.xml",
     sdk_version: "current",

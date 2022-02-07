@@ -424,6 +424,7 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
 
         @JvmField val PROMISE_ICON_IDS = nonRestorableItem(InstallSessionHelper.PROMISE_ICON_IDS, "")
         @JvmField val SEARCH_BAR_BLUR = backedUpItem("pref_search_bar_blur", true)
+        @JvmField val DOCK_THEME = backedUpItem("pref_dock_theme", false)
         @JvmField val QSB_STYLE_GOOGLE = backedUpItem("pref_qsb_style_google", true)
         @JvmField val DOCK_MUSIC_SEARCH = backedUpItem("pref_dock_music_search", false)
         @JvmField val ALL_APPS_SEARCH_PLACEMENT =

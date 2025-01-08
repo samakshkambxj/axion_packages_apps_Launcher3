@@ -467,4 +467,7 @@
     <color name="qsb_secondary">@*android:color/system_accent1_300</color>
     <color name="qsb_tertiary">@*android:color/system_accent2_300</color>
     <color name="qsb_quaternary">@*android:color/system_accent1_300</color>
+
+    <!-- Wallpaper carousel -->
+    <color name="accent_primary_device_default">#ffd3e3fd</color>
 </resources>

@@ -33,6 +33,7 @@ import com.android.launcher3.allapps.AxAllAppsDisplayPrefs;
 import com.android.launcher3.allapps.AxSmartDrawerManager;
 import com.android.launcher3.backuprestore.LauncherRestoreEventLogger;
 import com.android.launcher3.compose.core.widgetpicker.WidgetPickerComposeWrapper;
+import com.android.launcher3.data.wallpaper.service.WallpaperService;
 import com.android.launcher3.dragndrop.SystemDragController;
 import com.android.launcher3.folder.FolderNameSuggestionLoader;
 import com.android.launcher3.graphics.GridCustomizationsProxy;
@@ -160,6 +161,8 @@ public interface LauncherBaseAppComponent {
 
     /** Tracker for any app icon changes */
     IconChangeTracker getIconChangeTracker();
+
+    WallpaperService getWallpaperService();
 
     /** Builder for LauncherBaseAppComponent. */
     interface Builder {

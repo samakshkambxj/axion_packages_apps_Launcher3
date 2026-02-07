@@ -339,4 +339,10 @@
     <string name="pref_disable_adaptive_icons_summary">Disable adaptive icons. This will affect icon shapes and custom shape masking.</string>
     <string name="icon_shape_title">Icon shape</string>
     <string name="icon_shape_system_default">System default</string>
+
+    <!-- Wallpaper carousel -->
+    <string name="wallpaper_carousel_title">Wallpaper carousel</string>
+    <string name="wallpaper_carousel_summary">Quickly switch wallpapers from the long-press menu</string>
+    <string name="wallpaper_carousel_lockscreen_title">Apply to lock screen</string>
+    <string name="wallpaper_carousel_lockscreen_summary">Set the same wallpaper on the lock screen</string>
 </resources>

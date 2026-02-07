@@ -421,6 +421,9 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         @JvmField val OVERSCROLL_MAX_STRETCH = backedUpItem("pref_overscroll_max_stretch", 15)
         @JvmField val OVERSCROLL_VELOCITY_SCALE =
             backedUpItem("pref_overscroll_velocity_scale", 60)
+        @JvmField val WALLPAPER_CAROUSEL = backedUpItem("pref_wallpaper_carousel", true)
+        @JvmField val WALLPAPER_CAROUSEL_LOCKSCREEN =
+            backedUpItem("pref_wallpaper_carousel_lockscreen", true)
         @JvmField val WORK_EDU_STEP = backedUpItem("showed_work_profile_edu", 0)
         @JvmField
         val WORKSPACE_SIZE =

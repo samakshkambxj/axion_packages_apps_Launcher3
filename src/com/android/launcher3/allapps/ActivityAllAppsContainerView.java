@@ -66,15 +66,18 @@ import android.os.Process;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.util.SparseArray;
+import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewGroup.MarginLayoutParams;
 import android.view.ViewOutlineProvider;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.RelativeLayout;
+import android.widget.RelativeLayout.LayoutParams;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -330,6 +333,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     protected void onFinishInflate() {
         super.onFinishInflate();
 
+        String searchPlacement = LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT.get(getContext());
+        mSearchContainer.setVisibility(
+                "hidden".equals(searchPlacement) ? View.GONE : View.VISIBLE);
         mAH.get(SEARCH).setup(mSearchRecyclerView,
                 /* Filter out A-Z apps */ itemInfo -> false);
         rebindAdapters(true /* force */);
@@ -839,12 +845,31 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         removeCustomRules(rvContainer);
         removeCustomRules(getSearchRecyclerView());
-        if (isSearchBarFloating()) {
+
+        String searchPlacement = LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT.get(getContext());
+        if ("hidden".equals(searchPlacement)) {
+            getSearchRecyclerView().setVisibility(View.GONE);
+            if (mSearchContainer != null) {
+                mSearchContainer.setVisibility(View.GONE);
+            }
             alignParentTop(rvContainer, showTabs);
-            alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
         } else {
-            layoutBelowSearchContainer(rvContainer, showTabs);
-            layoutBelowSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
+            getSearchRecyclerView().setVisibility(View.VISIBLE);
+            if (mSearchContainer != null) {
+                mSearchContainer.setVisibility(View.VISIBLE);
+            }
+            if (isSearchBarFloating()) {
+                alignParentTop(rvContainer, showTabs);
+                alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
+            } else if ("bottom".equals(searchPlacement)) {
+                layoutAboveSearchContainer(rvContainer, showTabs);
+                layoutAboveSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
+                layoutSearchContainerBottom();
+            } else {
+                layoutBelowSearchContainer(rvContainer, showTabs);
+                layoutBelowSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
+                layoutSearchContainerTop();
+            }
         }
 
         updateSearchResultsVisibility();
@@ -883,7 +908,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mAdditionalHeaderRows.forEach(row -> mHeader.onPluginConnected(row, mActivityContext));
 
         removeCustomRules(mHeader);
-        if (isSearchBarFloating()) {
+
+        String searchPlacement = LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT.get(getContext());
+        if (isSearchBarFloating() || "bottom".equals(searchPlacement) || "hidden".equals(searchPlacement)) {
             alignParentTop(mHeader, false /* includeTabsMargin */);
         } else {
             layoutBelowSearchContainer(mHeader, false /* includeTabsMargin */);
@@ -1062,6 +1089,47 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         layoutParams.topMargin = topMargin;
     }
 
+    private void layoutAboveSearchContainer(View v, boolean includeTabsMargin) {
+        if (!(v.getLayoutParams() instanceof RelativeLayout.LayoutParams)) {
+            return;
+        }
+
+        RelativeLayout.LayoutParams layoutParams = (LayoutParams) v.getLayoutParams();
+        layoutParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+        layoutParams.addRule(RelativeLayout.ABOVE, R.id.search_container_all_apps);
+
+        int topMargin = 0;
+        if (includeTabsMargin) {
+            topMargin += getContext().getResources().getDimensionPixelSize(
+                    R.dimen.all_apps_header_pill_height)
+                    + getContext().getResources().getDimensionPixelSize(
+                            R.dimen.all_apps_tabs_margin_top);
+        }
+        layoutParams.topMargin = topMargin;
+        layoutParams.bottomMargin = getContext().getResources().getDimensionPixelSize(
+                R.dimen.all_apps_search_bar_bottom_adjustment);
+    }
+
+    private void layoutSearchContainerBottom() {
+        if (mSearchContainer == null || !(mSearchContainer.getLayoutParams() instanceof RelativeLayout.LayoutParams)) {
+            return;
+        }
+        RelativeLayout.LayoutParams layoutParams = (LayoutParams) mSearchContainer.getLayoutParams();
+        layoutParams.removeRule(RelativeLayout.ALIGN_PARENT_TOP);
+        layoutParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        mSearchContainer.setLayoutParams(layoutParams);
+    }
+
+    private void layoutSearchContainerTop() {
+        if (mSearchContainer == null || !(mSearchContainer.getLayoutParams() instanceof RelativeLayout.LayoutParams)) {
+            return;
+        }
+        RelativeLayout.LayoutParams layoutParams = (LayoutParams) mSearchContainer.getLayoutParams();
+        layoutParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        layoutParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+        mSearchContainer.setLayoutParams(layoutParams);
+    }
+
     private void alignParentTop(View v, boolean includeTabsMargin) {
         if (!(v.getLayoutParams() instanceof RelativeLayout.LayoutParams)) {
             return;
@@ -1086,6 +1154,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         layoutParams.removeRule(RelativeLayout.ALIGN_TOP);
         layoutParams.removeRule(RelativeLayout.ALIGN_PARENT_TOP);
         layoutParams.removeRule(RelativeLayout.BELOW);
+        layoutParams.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
     }
 
     protected BaseAllAppsAdapter createAdapter(AlphabeticalAppsList appsList) {
@@ -1353,6 +1422,25 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             }
             setPadding(grid.allAppsLeftRightMargin, topPadding, grid.allAppsLeftRightMargin, 0);
         }
+        if (mSearchContainer != null && mSearchContainer.getLayoutParams() instanceof MarginLayoutParams) {
+            MarginLayoutParams searchLp = (MarginLayoutParams) mSearchContainer.getLayoutParams();
+            String searchPlacement = LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT.get(getContext());
+            if ("bottom".equals(searchPlacement) && !isSearchBarFloating()) {
+                int extraMargin = getResources().getDimensionPixelSize(R.dimen.all_apps_search_bar_bottom_padding_extra);
+                int bottomPaddingArea = Math.max(insets.bottom, mNavBarScrimHeight);
+                if (getRootWindowInsets() != null) {
+                    bottomPaddingArea = Math.max(bottomPaddingArea,
+                            getRootWindowInsets().getInsets(WindowInsets.Type.ime()).bottom);
+                }
+                if (bottomPaddingArea == 0) {
+                    bottomPaddingArea = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32, getResources().getDisplayMetrics());
+                }
+                searchLp.bottomMargin = bottomPaddingArea + extraMargin;
+            } else {
+                searchLp.bottomMargin = 0;
+            }
+            mSearchContainer.setLayoutParams(searchLp);
+        }
         InsettableFrameLayout.dispatchInsets(this, insets);
     }
 
@@ -1387,6 +1475,27 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             canvas.drawRect(left, top, getWidth() / getScaleX(),
                     top + mNavBarScrimHeight / getScaleY(), mNavBarScrimPaint);
         }
+    }
+
+    @Override
+    protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+        if (child == getAppsRecyclerViewContainer()
+                && mSearchContainer != null
+                && mSearchContainer.getVisibility() == VISIBLE) {
+
+            String searchPlacement = LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT.get(getContext());
+            if ("bottom".equals(searchPlacement) && !isSearchBarFloating()) {
+                float searchTop = mSearchContainer.getTop() + mSearchContainer.getTranslationY();
+                if (searchTop > child.getTop()) {
+                    int saveCount = canvas.save();
+                    canvas.clipRect(child.getLeft(), child.getTop(), child.getRight(), (int) searchTop);
+                    boolean result = super.drawChild(canvas, child, drawingTime);
+                    canvas.restoreToCount(saveCount);
+                    return result;
+                }
+            }
+        }
+        return super.drawChild(canvas, child, drawingTime);
     }
 
     protected void setScrollbarVisibility(boolean visible) {
@@ -1595,6 +1704,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         final float horizontalScaleOffset = (1 - scale) * panel.getWidth() / 2;
         final float verticalScaleOffset = (1 - scale) * (panel.getHeight() - getHeight() / 2);
+        final float headerBottomOffset = (getVisibleContainerView().getHeight() * (1 - scale) / 2);
         // Left and right insets can be applied to this container, as well as the panel.
         float left = getLeft() + panel.getLeft();
         float right = left + panel.getWidth();
@@ -1638,9 +1748,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         // If header is not visible or only differs from the background with alpha, don't draw it.
         int headerWithoutAlpha = ColorUtils.setAlphaComponent(mHeaderPaint.getColor(), 0);
         int backgroundWithoutAlpha = ColorUtils.setAlphaComponent(getBackgroundColor(), 0);
-        if (headerWithoutAlpha == backgroundWithoutAlpha || mHeaderPaint.getColor() == 0) {
-            return;
-        }
+        boolean drawHeader = !(headerWithoutAlpha == backgroundWithoutAlpha || mHeaderPaint.getColor() == 0);
+        
+        if (drawHeader) {
 
         if (hasBottomSheet) {
             mHeaderPaint.setAlpha((int) (mHeaderPaint.getAlpha() * bottomSheetBackgroundAlpha));
@@ -1651,7 +1761,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 getHeaderBottom() + getVisibleContainerView().getPaddingTop();
         final float headerHeightNoScale = headerBottomNoScale - topNoScale;
         final float headerBottomWithScaleOnTablet = topWithScale + headerHeightNoScale * scale;
-        final float headerBottomOffset = (getVisibleContainerView().getHeight() * (1 - scale) / 2);
         final float headerBottomWithScaleOnPhone = headerBottomNoScale * scale + headerBottomOffset;
         final FloatingHeaderView headerView = getFloatingHeaderView();
         if (hasBottomSheet) {
@@ -1701,6 +1810,38 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                     right,
                     tabBottomWithScale,
                     mHeaderPaint);
+            }
+        }
+
+        String searchPlacement = LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT.get(getContext());
+        boolean searchBottom = "bottom".equals(searchPlacement) && !isSearchBarFloating();
+        if (searchBottom && mSearchContainer != null && mSearchContainer.getVisibility() == VISIBLE) {
+            mHeaderPaint.setColor(mHeaderColor);
+            mHeaderPaint.setAlpha((int) (getAlpha() * Color.alpha(mHeaderColor)));
+            if (DEBUG_HEADER_PROTECTION) {
+                mHeaderPaint.setColor(Color.GREEN);
+                mHeaderPaint.setAlpha(255);
+            }
+            // Only draw if drawing the header is also allowed (i.e. we scrolled enough that the
+            // protection color differs from the static background).
+            if (mHeaderPaint.getAlpha() > 0) {
+                if (hasBottomSheet) {
+                    mHeaderPaint.setAlpha(
+                            (int) (mHeaderPaint.getAlpha() * bottomSheetBackgroundAlpha));
+                }
+
+                float footerTopNoScale = mSearchContainer.getTop() + mSearchContainer.getTranslationY();
+                float footerTopWithScaleOnTablet = topWithScale + (footerTopNoScale - topNoScale) * scale;
+                float footerTopWithScaleOnPhone = footerTopNoScale * scale + headerBottomOffset;
+
+                float footerTop = hasBottomSheet ? footerTopWithScaleOnTablet : footerTopWithScaleOnPhone;
+                float bottomEdge = hasBottomSheet ? bottomWithOffset : canvas.getHeight();
+
+                float currentLeft = hasBottomSheet ? leftWithScale : 0;
+                float currentRight = hasBottomSheet ? rightWithScale : canvas.getWidth();
+
+                canvas.drawRect(currentLeft, footerTop, currentRight, bottomEdge, mHeaderPaint);
+            }
         }
     }
 
@@ -1824,6 +1965,12 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 }
                 if (isSearchBarFloating()) {
                     bottomOffset += mSearchContainer.getHeight();
+                } else {
+                    String searchPlacement =
+                            LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT.get(getContext());
+                    if ("bottom".equals(searchPlacement) && mSearchContainer != null) {
+                        bottomOffset += mSearchContainer.getHeight();
+                    }
                 }
                 mRecyclerView.setPadding(mPadding.left, mPadding.top, mPadding.right,
                         mPadding.bottom + bottomOffset);

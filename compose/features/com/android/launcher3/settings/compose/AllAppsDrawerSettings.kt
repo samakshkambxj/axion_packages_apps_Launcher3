@@ -26,7 +26,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -74,6 +76,30 @@ private fun DrawerLayoutFeatureCards(
         ) {
             SmartDrawerMiniIllustration(
                 selected = selectedLayout == AxSmartDrawerManager.DRAWER_LAYOUT_SMART,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchPlacementChips(
+    selected: String,
+    onSelected: (String) -> Unit,
+) {
+    val options = listOf(
+        "hidden" to R.string.drawer_search_location_hidden,
+        "top" to R.string.drawer_search_location_top,
+        "bottom" to R.string.drawer_search_location_bottom,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { (value, labelRes) ->
+            FilterChip(
+                selected = selected == value,
+                onClick = { onSelected(value) },
+                label = { Text(stringResource(labelRes)) },
             )
         }
     }
@@ -194,6 +220,14 @@ internal fun AllAppsDrawerScreen(onNavigate: (String) -> Unit) {
         LauncherAppState.getIDP(context).getDeviceProfile(context).numShownAllAppsColumns
     }
     val layoutPreference = rememberLauncherPreference(LauncherPrefsExt.ALL_APPS_DRAWER_LAYOUT_MODE)
+    val searchPlacementPreference = rememberLauncherPreference(
+        item = LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT,
+        read = { it.get(LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT) },
+        write = { prefs, value ->
+            prefs.put(LauncherPrefs.ALL_APPS_SEARCH_PLACEMENT, value)
+            LauncherAppState.needsRestart = true
+        },
+    )
     val opacityPreference = rememberLauncherPreference(
         item = LauncherPrefsExt.ALL_APPS_BG_OPACITY,
         read = { LauncherPrefsExt.allAppsOpacityPercent(context) },
@@ -205,6 +239,14 @@ internal fun AllAppsDrawerScreen(onNavigate: (String) -> Unit) {
         selectedLayout = layoutPreference.value,
         onLayoutSelected = layoutPreference.onChange,
     )
+    PreferenceGroup(title = stringResource(R.string.drawer_search_title)) {
+        item {
+            SearchPlacementChips(
+                selected = searchPlacementPreference.value,
+                onSelected = searchPlacementPreference.onChange,
+            )
+        }
+    }
     PreferenceGroup(title = stringResource(R.string.all_apps_drawer_layout_category)) {
         if (layoutPreference.value == AxSmartDrawerManager.DRAWER_LAYOUT_SMART) {
             item {

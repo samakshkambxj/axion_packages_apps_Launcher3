@@ -346,6 +346,13 @@ internal fun SearchScreen(activity: Activity) {
                     onChanged = { LauncherAppState.needsRestart = true },
                 )
             }
+            item {
+                BooleanPreference(
+                    item = LauncherPrefs.HOTSEAT_QSB_HEIGHT,
+                    titleRes = R.string.hotseat_qsb_height_title,
+                    summaryRes = R.string.hotseat_qsb_height_summary,
+                )
+            }
         }
         if (canConfigureSearchWidget) {
             item {

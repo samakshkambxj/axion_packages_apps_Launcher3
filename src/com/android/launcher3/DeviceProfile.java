@@ -738,6 +738,7 @@ public class DeviceProfile {
             return;
         }
         mWorkspaceProfile = mWorkspaceProfile.recalculateWorkspacePadding(
+                context,
                 isVerticalBarLayout(),
                 isSeascape(),
                 inv.isFixedLandscape,

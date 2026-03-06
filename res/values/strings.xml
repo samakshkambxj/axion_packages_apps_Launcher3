@@ -597,4 +597,6 @@
     <string name="label_search">Search</string>
     <string name="label_lens">Google Lens</string>
     <string name="label_voice_search">Voice search</string>
+    <string name="hotseat_qsb_height_title">QSB height</string>
+    <string name="hotseat_qsb_height_summary">Use full QSB height instead of icon height</string>
 </resources>

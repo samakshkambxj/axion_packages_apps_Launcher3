@@ -22,14 +22,18 @@ import static android.view.View.MeasureSpec.makeMeasureSpec;
 import static com.android.launcher3.Utilities.prefixTextWithIcon;
 import static com.android.launcher3.icons.IconNormalizer.ICON_VISIBLE_AREA_FACTOR;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.text.Selection;
 import android.text.SpannableStringBuilder;
 import android.text.method.TextKeyListener;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup.MarginLayoutParams;
 
@@ -37,11 +41,14 @@ import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.ExtendedEditText;
 import com.android.launcher3.Insettable;
 import com.android.launcher3.R;
+import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.ActivityAllAppsContainerView;
 import com.android.launcher3.allapps.AllAppsStore;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
 import com.android.launcher3.allapps.PrivateProfileManager;
 import com.android.launcher3.allapps.SearchUiManager;
+import com.android.launcher3.graphics.ThemeManager;
+import com.android.launcher3.qsb.QsbContainerView;
 import com.android.launcher3.search.SearchCallback;
 import com.android.launcher3.util.ApiWrapper;
 import com.android.launcher3.views.ActivityContext;
@@ -119,13 +126,95 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
 
+        Drawable gIcon = getContext().getDrawable(R.drawable.ic_allapps_g_color);
+        Drawable gIconThemed = getContext().getDrawable(R.drawable.ic_allapps_g_themed);
+        Drawable sIcon = getContext().getDrawable(R.drawable.ic_allapps_search);
+        Drawable actions = getContext().getDrawable(R.drawable.ic_allapps_actions_color);
+        Drawable actionsThemed = getContext().getDrawable(R.drawable.ic_allapps_actions_themed);
+
         // Shift the widget horizontally so that its centered in the parent (b/63428078)
         View parent = (View) getParent();
-        int availableWidth = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
-        int myWidth = right - left;
-        int expectedLeft = parent.getPaddingLeft() + (availableWidth - myWidth) / 2;
-        int shift = expectedLeft - left;
-        setTranslationX(shift);
+        if (parent != null) {
+            int availableWidth = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
+            int myWidth = right - left;
+            int expectedLeft = parent.getPaddingLeft() + (availableWidth - myWidth) / 2;
+            int shift = expectedLeft - left;
+            setTranslationX(shift);
+        }
+
+        boolean showQSB = Utilities.showQSB(getContext());
+        boolean isDockThemed = ThemeManager.INSTANCE.get(getContext()).isMonoThemeEnabled();
+        boolean hasGoogleApp = Utilities.isGSAEnabled(getContext());
+
+        if (showQSB) {
+            if (!isDockThemed) {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(gIcon, null, actions, null);
+            } else {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(gIconThemed, null, actionsThemed, null);
+            }
+        } else {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(sIcon, null, null, null);
+        }
+
+        int leftSlotWidth = getResources().getDimensionPixelSize(R.dimen.qsb_icon_tap_size);
+        int actionSlotWidth = getResources().getDimensionPixelSize(R.dimen.qsb_icon_tap_size);
+        int rightGroupWidth = actionSlotWidth * 2;
+        int rightGroupStart = getWidth() - getPaddingEnd() - rightGroupWidth;
+
+        setOnTouchListener(new OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (event.getAction() == MotionEvent.ACTION_UP) {
+                    float touchX = event.getX();
+                    Drawable rightDrawable = getCompoundDrawablesRelative()[2];
+                    Drawable leftDrawable = getCompoundDrawablesRelative()[0];
+
+                    // Left slot (G icon when showQSB)
+                    if (leftDrawable != null && touchX <= (getPaddingStart() + leftSlotWidth)) {
+                        if (hasGoogleApp && showQSB) {
+                            Intent gIntent = getContext().getPackageManager()
+                                    .getLaunchIntentForPackage(Utilities.GSA_PACKAGE);
+                            if (gIntent != null) {
+                                gIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                getContext().startActivity(gIntent);
+                                return true;
+                            }
+                        }
+                        return false;
+                    }
+
+                    // Right two slots: mic then lens
+                    if (rightDrawable != null && touchX >= rightGroupStart) {
+                        if (touchX < (rightGroupStart + actionSlotWidth)) {
+                            // Mic slot – voice search
+                            String searchPackage = QsbContainerView.getSearchWidgetPackageName(getContext());
+                            if (searchPackage != null) {
+                                Intent voiceIntent = new Intent(Intent.ACTION_VOICE_COMMAND)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                                        .setPackage(searchPackage);
+                                getContext().startActivity(voiceIntent);
+                            }
+                        } else {
+                            // Lens slot
+                            if (hasGoogleApp) {
+                                Intent lensIntent = new Intent();
+                                lensIntent.setAction(Intent.ACTION_VIEW)
+                                        .setComponent(new ComponentName(Utilities.GSA_PACKAGE, Utilities.LENS_ACTIVITY))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        .setData(Uri.parse(Utilities.LENS_URI))
+                                        .putExtra("LensHomescreenShortcut", true);
+                                getContext().startActivity(lensIntent);
+                            }
+                        }
+                        return true;
+                    }
+
+                    // The middle area is left to the EditText so that tapping it focuses the
+                    // search field as usual.
+                }
+                return false;
+            }
+        });
 
         offsetTopAndBottom(mContentOverlap);
     }

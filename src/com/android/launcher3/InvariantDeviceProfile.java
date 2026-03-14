@@ -340,6 +340,7 @@ public class InvariantDeviceProfile {
                     || DRAWER_OPEN_KEYBOARD.getSharedPrefKey().equals(key)
                     || SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key)
+                    || LauncherPrefs.HOTSEAT_QSB_HEIGHT.getSharedPrefKey().equals(key)
                     || mWorkspaceWidgetPrefs.hasSizePreferenceKey(key)
                     || mWorkspaceDisplayPrefs.hasPreferenceKey(key)
                     || mAllAppsDisplayPrefs.hasPreferenceKey(key)) {
@@ -348,14 +349,15 @@ public class InvariantDeviceProfile {
         };
         prefs.addListener(prefListener, FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE,
                 ALLAPPS_THEMED_ICONS, DRAWER_OPEN_KEYBOARD, SHOW_DESKTOP_LABELS,
-                SHOW_DRAWER_LABELS);
+                SHOW_DRAWER_LABELS, LauncherPrefs.HOTSEAT_QSB_HEIGHT);
         mWorkspaceDisplayPrefs.addChangeListener(prefs, prefListener);
         mAllAppsDisplayPrefs.addChangeListener(prefs, prefListener);
         mWorkspaceWidgetPrefs.addChangeListener(prefs, prefListener);
         lifeCycle.addCloseable(() -> {
             prefs.removeListener(prefListener,
                     FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE, ALLAPPS_THEMED_ICONS,
-                    DRAWER_OPEN_KEYBOARD, SHOW_DESKTOP_LABELS, SHOW_DRAWER_LABELS);
+                    DRAWER_OPEN_KEYBOARD, SHOW_DESKTOP_LABELS, SHOW_DRAWER_LABELS,
+                    LauncherPrefs.HOTSEAT_QSB_HEIGHT);
             mWorkspaceDisplayPrefs.removeChangeListener(prefs, prefListener);
             mAllAppsDisplayPrefs.removeChangeListener(prefs, prefListener);
             mWorkspaceWidgetPrefs.removeChangeListener(prefs, prefListener);

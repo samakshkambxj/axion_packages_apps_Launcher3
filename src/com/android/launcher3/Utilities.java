@@ -1115,4 +1115,13 @@ public final class Utilities {
     public static boolean showQSB(Context context) {
         return LauncherPrefsExt.HOTSEAT_SEARCH_BAR.get(context) && isGSAEnabled(context);
     }
+
+    public static boolean isMusicSearchEnabled(Context context) {
+        return isGSAEnabled(context) && LauncherPrefs.DOCK_MUSIC_SEARCH.get(context);
+    }
+
+    public static boolean isAiMusicSearchEnabled(Context context) {
+        return isGSAEnabled(context)
+                && LauncherPrefs.get(context).get(LauncherPrefs.DOCK_MUSIC_SEARCH);
+    }
 }

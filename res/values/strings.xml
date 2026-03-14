@@ -588,4 +588,13 @@
     <string name="folder_preview_padding">Outer padding</string>
     <string name="folder_preview_min_gap">Minimum icon spacing</string>
     <string name="folder_settings_dp">%1$d dp</string>
+
+    <!-- Hotseat QSB style -->
+    <string name="label_ai_mode">AI Mode</string>
+    <string name="ai_mode_not_available">AI functionality not available</string>
+    <string name="qsb_style_google_title">Google-style search bar</string>
+    <string name="qsb_style_google_summary">Use the QSB design with AI and Lens buttons</string>
+    <string name="label_search">Search</string>
+    <string name="label_lens">Google Lens</string>
+    <string name="label_voice_search">Voice search</string>
 </resources>

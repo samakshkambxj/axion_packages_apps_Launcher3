@@ -40,6 +40,7 @@ import androidx.annotation.Nullable;
 
 import com.android.launcher3.ShortcutAndWidgetContainer.TranslationProvider;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.util.HorizontalInsettableView;
 import com.android.launcher3.util.LauncherBindableItemsContainer.ItemOperator;
@@ -106,7 +107,15 @@ public class Hotseat extends CellLayout implements Insettable {
 
     public Hotseat(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        mQsb = LayoutInflater.from(context).inflate(R.layout.qsb_container_hotseat, this, false);
+        // The custom-drawn Pixel search bar is only usable when the Google app is installed.
+        // Otherwise fall back to Axion's own OSE search widget, which also supports third-party
+        // search providers and manages its own visibility.
+        boolean useGoogleStyle = Utilities.showQSB(context)
+                && LauncherPrefs.get(context).get(LauncherPrefs.QSB_STYLE_GOOGLE);
+        int qsbLayout = useGoogleStyle
+                ? R.layout.search_container_hotseat_google
+                : R.layout.qsb_container_hotseat;
+        mQsb = LayoutInflater.from(context).inflate(qsbLayout, this, false);
 
         addView(mQsb);
         mIconsAlphaChannels = new MultiValueAlpha(getShortcutsAndWidgets(),

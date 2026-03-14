@@ -34,6 +34,7 @@ import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.ListPreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.util.PackageManagerUtils
+import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.LauncherPrefsExt
 import com.android.launcher3.R
@@ -335,6 +336,17 @@ internal fun SearchScreen(activity: Activity) {
         item {
             DockSearchProviderPreference(resumeVersion)
         }
+        if (dockSearchPreference.value) {
+            item {
+                BooleanPreference(
+                    item = LauncherPrefs.QSB_STYLE_GOOGLE,
+                    titleRes = R.string.qsb_style_google_title,
+                    summaryRes = R.string.qsb_style_google_summary,
+                    // The hotseat inflates its search bar layout in its constructor.
+                    onChanged = { LauncherAppState.needsRestart = true },
+                )
+            }
+        }
         if (canConfigureSearchWidget) {
             item {
                 ClickablePreference(
@@ -412,6 +424,11 @@ private fun DockSearchProviderPreference(resumeVersion: Int) {
             } else {
                 providerPreference.onChange(it)
                 enabledPreference.onChange(true)
+            }
+            // The Pixel-style hotseat search bar is inflated in the Hotseat constructor,
+            // so it needs a restart to appear, disappear or switch provider.
+            if (LauncherPrefs.QSB_STYLE_GOOGLE.get(context)) {
+                LauncherAppState.needsRestart = true
             }
         },
     )

@@ -340,6 +340,7 @@ public class InvariantDeviceProfile {
                     || DRAWER_OPEN_KEYBOARD.getSharedPrefKey().equals(key)
                     || SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key)
+                    || LauncherPrefs.HOTSEAT_BOTTOM_SPACE_DEFAULT.getSharedPrefKey().equals(key)
                     || LauncherPrefs.HOTSEAT_QSB_HEIGHT.getSharedPrefKey().equals(key)
                     || mWorkspaceWidgetPrefs.hasSizePreferenceKey(key)
                     || mWorkspaceDisplayPrefs.hasPreferenceKey(key)
@@ -349,7 +350,8 @@ public class InvariantDeviceProfile {
         };
         prefs.addListener(prefListener, FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE,
                 ALLAPPS_THEMED_ICONS, DRAWER_OPEN_KEYBOARD, SHOW_DESKTOP_LABELS,
-                SHOW_DRAWER_LABELS, LauncherPrefs.HOTSEAT_QSB_HEIGHT);
+                SHOW_DRAWER_LABELS, LauncherPrefs.HOTSEAT_BOTTOM_SPACE_DEFAULT,
+                LauncherPrefs.HOTSEAT_QSB_HEIGHT);
         mWorkspaceDisplayPrefs.addChangeListener(prefs, prefListener);
         mAllAppsDisplayPrefs.addChangeListener(prefs, prefListener);
         mWorkspaceWidgetPrefs.addChangeListener(prefs, prefListener);
@@ -357,6 +359,7 @@ public class InvariantDeviceProfile {
             prefs.removeListener(prefListener,
                     FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE, ALLAPPS_THEMED_ICONS,
                     DRAWER_OPEN_KEYBOARD, SHOW_DESKTOP_LABELS, SHOW_DRAWER_LABELS,
+                    LauncherPrefs.HOTSEAT_BOTTOM_SPACE_DEFAULT,
                     LauncherPrefs.HOTSEAT_QSB_HEIGHT);
             mWorkspaceDisplayPrefs.removeChangeListener(prefs, prefListener);
             mAllAppsDisplayPrefs.removeChangeListener(prefs, prefListener);
@@ -1692,10 +1695,14 @@ public class InvariantDeviceProfile {
             horizontalMargin[INDEX_TWO_PANEL_PORTRAIT] = a.getFloat(
                     R.styleable.ProfileDisplayOption_horizontalMarginTwoPanelPortrait,
                     horizontalMargin[INDEX_DEFAULT]);
-
+        
+           boolean useDefaultHotseatBottomSpace = LauncherPrefs.get(context)
+                    .get(LauncherPrefs.HOTSEAT_BOTTOM_SPACE_DEFAULT);
             hotseatBarBottomSpace[INDEX_DEFAULT] = a.getFloat(
                     R.styleable.ProfileDisplayOption_hotseatBarBottomSpace,
-                    res.getFloat(R.dimen.hotseat_bar_bottom_space_default));
+                    res.getFloat(useDefaultHotseatBottomSpace
+                            ? R.dimen.hotseat_bar_bottom_space_default
+                            : R.dimen.hotseat_bar_bottom_space_small));
             hotseatBarBottomSpace[INDEX_LANDSCAPE] = a.getFloat(
                     R.styleable.ProfileDisplayOption_hotseatBarBottomSpaceLandscape,
                     hotseatBarBottomSpace[INDEX_DEFAULT]);

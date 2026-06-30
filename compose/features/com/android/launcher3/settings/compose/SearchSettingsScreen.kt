@@ -353,6 +353,13 @@ internal fun SearchScreen(activity: Activity) {
                     summaryRes = R.string.hotseat_qsb_height_summary,
                 )
             }
+            item {
+                BooleanPreference(
+                    item = LauncherPrefs.HOTSEAT_BOTTOM_SPACE_DEFAULT,
+                    titleRes = R.string.hotseat_bottom_space_default_title,
+                    summaryRes = R.string.hotseat_bottom_space_default_summary,
+                )
+            }
         }
         if (canConfigureSearchWidget) {
             item {

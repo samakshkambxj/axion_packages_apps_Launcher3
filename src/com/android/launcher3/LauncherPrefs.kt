@@ -71,7 +71,19 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
 
     @Deprecated("Don't use shared preferences directly. Use other LauncherPref methods.")
     val backedUpPrefs: SharedPreferences
-        get() = getSharedPrefs(GRID_NAME)
+        get() = migrateSearchBarBlurPreference(getSharedPrefs(GRID_NAME))
+
+    private fun migrateSearchBarBlurPreference(prefs: SharedPreferences): SharedPreferences {
+        val legacyKey = "pref_compact_search_bar_blur"
+        val key = SEARCH_BAR_BLUR.sharedPrefKey
+        if (!prefs.contains(key) && prefs.contains(legacyKey)) {
+            prefs.edit()
+                .putBoolean(key, prefs.getBoolean(legacyKey, true))
+                .remove(legacyKey)
+                .apply()
+        }
+        return prefs
+    }
 
     @Deprecated("Don't use shared preferences directly. Use other LauncherPref methods.")
     val devicePrefs: SharedPreferences
@@ -95,6 +107,9 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
             return getSecureSetting(item, default)
         }
         val sp = getSharedPrefs(item)
+        if (item == SEARCH_BAR_BLUR) {
+            migrateSearchBarBlurPreference(sp)
+        }
         return when {
             item.type == String::class.java -> sp.getString(item.sharedPrefKey, default as? String)
             item.type == Boolean::class.java || item.type == java.lang.Boolean::class.java ->
@@ -408,6 +423,7 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         const val TASKBAR_PINNING_DESKTOP_MODE_KEY = "TASKBAR_PINNING_DESKTOP_MODE_KEY"
 
         @JvmField val PROMISE_ICON_IDS = nonRestorableItem(InstallSessionHelper.PROMISE_ICON_IDS, "")
+        @JvmField val SEARCH_BAR_BLUR = backedUpItem("pref_search_bar_blur", true)
         @JvmField val QSB_STYLE_GOOGLE = backedUpItem("pref_qsb_style_google", true)
         @JvmField val DOCK_MUSIC_SEARCH = backedUpItem("pref_dock_music_search", false)
         @JvmField val ALL_APPS_SEARCH_PLACEMENT =

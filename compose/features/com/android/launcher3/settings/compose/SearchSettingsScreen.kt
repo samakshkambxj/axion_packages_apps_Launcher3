@@ -322,13 +322,11 @@ internal fun SearchScreen(activity: Activity) {
     )
     val oseWidgetManager = remember(context) { context.appComponent.oseWidgetManager }
     val canConfigureSearchWidget = remember(
-        dockSearchPreference.value,
         dockSearchProviderPreference.value,
         oseWidgetManager,
         resumeVersion,
     ) {
-        dockSearchPreference.value &&
-            dockSearchProviderPreference.value != OseWidgetManager.SEARCH_PROVIDER_NONE &&
+        dockSearchProviderPreference.value != OseWidgetManager.SEARCH_PROVIDER_NONE &&
             oseWidgetManager.canConfigure()
     }
     val suggestionsVisible = rememberPackageEnabled(SUGGESTIONS_PACKAGE)

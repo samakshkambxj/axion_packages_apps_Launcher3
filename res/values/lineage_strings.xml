@@ -341,6 +341,7 @@
     <string name="icon_shape_system_default">System default</string>
 
     <!-- Wallpaper carousel -->
+    <string name="home_settings_wallpaper_category">Wallpaper</string>
     <string name="wallpaper_carousel_title">Wallpaper carousel</string>
     <string name="wallpaper_carousel_summary">Quickly switch wallpapers from the long-press menu</string>
     <string name="wallpaper_carousel_lockscreen_title">Apply to lock screen</string>

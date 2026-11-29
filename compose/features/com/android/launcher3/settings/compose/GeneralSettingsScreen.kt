@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
 import com.android.launcher3.BuildConfig
+import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.LauncherPrefsExt
 import com.android.launcher3.R
 import com.android.launcher3.settings.SettingsActivity
@@ -77,6 +78,28 @@ internal fun GeneralScreen(
                 checked = appLaunchBlur.value,
                 onCheckedChange = appLaunchBlur.onChange,
                 enabled = blurEnabled.value,
+            )
+        }
+    }
+    PreferenceGroup(title = stringResource(R.string.home_settings_wallpaper_category)) {
+        item {
+            BooleanPreference(
+                item = LauncherPrefs.WALLPAPER_CAROUSEL,
+                titleRes = R.string.wallpaper_carousel_title,
+                summaryRes = R.string.wallpaper_carousel_summary,
+            )
+        }
+        item {
+            val carouselEnabled = rememberLauncherPreference(LauncherPrefs.WALLPAPER_CAROUSEL)
+            val lockScreen = rememberLauncherPreference(
+                LauncherPrefs.WALLPAPER_CAROUSEL_LOCKSCREEN
+            )
+            SwitchPreference(
+                title = stringResource(R.string.wallpaper_carousel_lockscreen_title),
+                summary = stringResource(R.string.wallpaper_carousel_lockscreen_summary),
+                checked = lockScreen.value,
+                onCheckedChange = lockScreen.onChange,
+                enabled = carouselEnabled.value,
             )
         }
     }

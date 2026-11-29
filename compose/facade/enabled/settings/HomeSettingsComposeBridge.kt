@@ -19,6 +19,7 @@ import androidx.core.view.WindowCompat
 import com.android.axion.compose.host.AxComposeView
 import com.android.axion.compose.theme.AxionTheme
 import com.android.launcher3.settings.SettingsActivity
+import com.android.launcher3.util.LauncherOverscroll
 
 object HomeSettingsComposeBridge {
     @JvmStatic
@@ -30,10 +31,12 @@ object HomeSettingsComposeBridge {
         activity.setContentView(content)
         content.setContent {
             AxionTheme {
-                HomeSettingsScreen(
-                    activity = activity,
-                    initialRoute = initialRoute,
-                )
+                LauncherOverscroll {
+                    HomeSettingsScreen(
+                        activity = activity,
+                        initialRoute = initialRoute,
+                    )
+                }
             }
         }
         return true

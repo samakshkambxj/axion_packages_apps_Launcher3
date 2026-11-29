@@ -510,6 +510,7 @@
     <dimen name="qsb_widget_height">63dp</dimen>
     <dimen name="qsb_shadow_height">6dp</dimen>
     <dimen name="qsb_icon_tap_size">48dp</dimen>
+    <dimen name="all_apps_search_bar_height">55dp</dimen>
     <dimen name="min_hotseat_icon_space">18dp</dimen>
     <dimen name="max_hotseat_icon_space">50dp</dimen>
     <dimen name="min_hotseat_qsb_width">0dp</dimen>

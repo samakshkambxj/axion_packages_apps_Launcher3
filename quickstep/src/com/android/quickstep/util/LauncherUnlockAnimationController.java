@@ -25,10 +25,12 @@ import com.android.launcher3.LauncherState;
 import com.android.launcher3.anim.AnimatorPlaybackController;
 import com.android.launcher3.anim.PendingAnimation;
 import com.android.launcher3.uioverrides.QuickstepLauncher;
+import com.android.quickstep.UnlockAnimationController;
 import com.android.systemui.shared.system.smartspace.ILauncherUnlockAnimationController;
 
 public final class LauncherUnlockAnimationController
-        extends ILauncherUnlockAnimationController.Stub {
+        extends ILauncherUnlockAnimationController.Stub
+        implements UnlockAnimationController {
 
     private static final String TAG = "LauncherUnlock";
     private static final long DEFAULT_TOTAL_DURATION_MS = 500L;

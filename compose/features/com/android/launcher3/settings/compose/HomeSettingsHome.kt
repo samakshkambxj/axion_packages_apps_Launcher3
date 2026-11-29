@@ -24,6 +24,7 @@ import com.android.axion.compose.preferences.ListPreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.launcher3.AxWorkspaceGesturePrefs
 import com.android.launcher3.Flags
+import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.LauncherPrefsExt
 import com.android.launcher3.R
@@ -84,6 +85,9 @@ internal fun HomeScreen(
                 item = LauncherPrefsExt.WORKSPACE_SHOW_TOP_SHADOW,
                 titleRes = R.string.home_top_bar_shadow_title,
             )
+        }
+        item {
+            UnlockAnimationPreference()
         }
     }
     PreferenceGroup(title = stringResource(R.string.widget_button_text)) {
@@ -156,6 +160,29 @@ internal fun HomeScreen(
             }
         }
     }
+}
+
+@Composable
+private fun UnlockAnimationPreference() {
+    val style = rememberLauncherPreference(LauncherPrefsExt.UNLOCK_ANIMATION_STYLE)
+    ListPreference(
+        title = stringResource(R.string.unlock_animation_title),
+        summary = stringResource(R.string.unlock_animation_summary),
+        options = listOf(
+            LauncherPrefsExt.UNLOCK_ANIMATION_OFF to
+                stringResource(R.string.unlock_animation_off),
+            LauncherPrefsExt.UNLOCK_ANIMATION_RING to
+                stringResource(R.string.unlock_animation_ring),
+            LauncherPrefsExt.UNLOCK_ANIMATION_REVEAL to
+                stringResource(R.string.unlock_animation_reveal),
+        ),
+        value = style.value,
+        onValueChange = {
+            style.onChange(it)
+            // The controller is created with the activity.
+            LauncherAppState.needsRestart = true
+        },
+    )
 }
 
 @Composable

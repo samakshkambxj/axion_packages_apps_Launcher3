@@ -156,6 +156,17 @@ object LauncherPrefsExt {
             "none",
             EncryptionType.SECURE_SETTINGS,
         )
+
+    const val UNLOCK_ANIMATION_OFF = "off"
+    const val UNLOCK_ANIMATION_RING = "ring"
+    const val UNLOCK_ANIMATION_REVEAL = "reveal"
+
+    @JvmField val UNLOCK_ANIMATION_STYLE =
+        backedUpItem(
+            "pref_unlock_animation_style",
+            UNLOCK_ANIMATION_REVEAL,
+            EncryptionType.SECURE_SETTINGS,
+        )
     @JvmField val ICON_PACK_PACKAGE =
         backedUpItem("pref_icon_pack_package", "", EncryptionType.SECURE_SETTINGS)
     @JvmField val THEMED_ICONS_ENABLED =
@@ -436,6 +447,7 @@ object LauncherPrefsExt {
         HOTSEAT_SEARCH_BAR,
         HOTSEAT_SEARCH_PROVIDER,
         WORKSPACE_DOUBLE_TAP_ACTION,
+        UNLOCK_ANIMATION_STYLE,
         ICON_PACK_PACKAGE,
         THEMED_ICONS_ENABLED,
         THEMED_ICON_PACK,

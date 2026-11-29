@@ -128,6 +128,7 @@ import com.android.launcher3.Flags;
 import com.android.launcher3.GestureNavContract;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefsExt;
 import com.android.launcher3.LauncherSettings.Favorites;
 import com.android.launcher3.LauncherState;
 import com.android.launcher3.QuickstepAccessibilityDelegate;
@@ -199,6 +200,7 @@ import com.android.launcher3.util.StartActivityParams;
 import com.android.launcher3.util.TouchController;
 import com.android.launcher3.views.FloatingIconView;
 import com.android.quickstep.BaseContainerInterface;
+import com.android.quickstep.HomeUnlockRevealController;
 import com.android.quickstep.LauncherActivityInterface;
 import com.android.quickstep.OverviewCommandHelper;
 import com.android.quickstep.OverviewComponentObserver;
@@ -207,6 +209,7 @@ import com.android.quickstep.RecentsModel;
 import com.android.quickstep.SystemUiProxy;
 import com.android.quickstep.TaskUtils;
 import com.android.quickstep.TouchInteractionService.TISBinder;
+import com.android.quickstep.UnlockAnimationController;
 import com.android.quickstep.fallback.RecentsState;
 import com.android.quickstep.fallback.RecentsStateUtilsKt;
 import com.android.quickstep.util.ActiveGestureProtoLogProxy;
@@ -281,7 +284,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     // Will be updated when dragging from taskbar.
     private @Nullable UnfoldTransitionProgressProvider mUnfoldTransitionProgressProvider;
     private @Nullable LauncherUnfoldAnimationController mLauncherUnfoldAnimationController;
-    private @Nullable LauncherUnlockAnimationController mLauncherUnlockAnimationController;
+    private @Nullable UnlockAnimationController mLauncherUnlockAnimationController;
 
     private SplitSelectStateController mSplitSelectStateController;
     private SplitWithKeyboardShortcutController mSplitWithKeyboardShortcutController;
@@ -371,9 +374,11 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         mAppTransitionManager = buildAppTransitionManager();
         mAppTransitionManager.registerRemoteAnimations();
         mAppTransitionManager.registerRemoteTransitions();
-        mLauncherUnlockAnimationController = new LauncherUnlockAnimationController(this);
-        systemUiProxy.setLauncherUnlockAnimationController(
-                getClass().getName(), mLauncherUnlockAnimationController);
+        mLauncherUnlockAnimationController = createUnlockAnimationController();
+        if (mLauncherUnlockAnimationController != null) {
+            systemUiProxy.setLauncherUnlockAnimationController(
+                    getClass().getName(), mLauncherUnlockAnimationController);
+        }
 
         mTISBindHelper = new TISBindHelper(this, this::onTISConnected);
 
@@ -461,14 +466,37 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         return new QuickstepTransitionManager(this);
     }
 
+    /**
+     * Picks the unlock animation style. The preference is read once, when the activity is created,
+     * so changing it in settings restarts Launcher.
+     */
+    private @Nullable UnlockAnimationController createUnlockAnimationController() {
+        String style = LauncherPrefsExt.UNLOCK_ANIMATION_STYLE.get(this);
+        if (LauncherPrefsExt.UNLOCK_ANIMATION_OFF.equals(style)) {
+            return null;
+        }
+        if (LauncherPrefsExt.UNLOCK_ANIMATION_REVEAL.equals(style)) {
+            return new HomeUnlockRevealController(this);
+        }
+        return new LauncherUnlockAnimationController(this);
+    }
+
+    private void cancelUnlockAnimation() {
+        if (mLauncherUnlockAnimationController != null) {
+            mLauncherUnlockAnimationController.cancel();
+        }
+    }
+
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
+        cancelUnlockAnimation();
         super.onConfigurationChanged(newConfig);
         onStateOrResumeChanging(false /* inTransition */);
     }
 
     @Override
     public RunnableList startActivitySafely(View v, Intent intent, ItemInfo item) {
+        cancelUnlockAnimation();
         PredictionRowView<?> predictionRowView =
                 getAppsView().getFloatingHeaderView().findFixedRowByType(PredictionRowView.class);
         // Pause the prediction row updates until the transition (if it exists) ends.
@@ -749,6 +777,14 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     }
 
     @Override
+    public void onStateSetStart(LauncherState state) {
+        if (state != NORMAL) {
+            cancelUnlockAnimation();
+        }
+        super.onStateSetStart(state);
+    }
+
+    @Override
     public void onStateSetEnd(LauncherState state) {
         super.onStateSetEnd(state);
         handlePendingActivityRequest();
@@ -989,6 +1025,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
 
     @Override
     protected void onPause() {
+        cancelUnlockAnimation();
         if (mLauncherUnfoldAnimationController != null) {
             mLauncherUnfoldAnimationController.onPause();
         }
@@ -1012,6 +1049,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
 
     @Override
     protected void onStop() {
+        cancelUnlockAnimation();
         super.onStop();
         if (mTaskbarInteractor != null && FeatureFlags.enableHomeTransitionListener()) {
             mTaskbarInteractor.onLauncherStop();
@@ -1100,7 +1138,18 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            cancelUnlockAnimation();
+        }
         return tryHandleBackKey(event) || super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            cancelUnlockAnimation();
+        }
+        return super.dispatchTouchEvent(event);
     }
 
     // TODO (b/267248420) Once the recents input consumer has been removed, there is no need to
@@ -1549,7 +1598,14 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     }
 
     @Override
+    public void startBinding() {
+        cancelUnlockAnimation();
+        super.startBinding();
+    }
+
+    @Override
     public void dispatchDeviceProfileChanged() {
+        cancelUnlockAnimation();
         super.dispatchDeviceProfileChanged();
         Trace.instantForTrack(TRACE_TAG_APP, "QuickstepLauncher#DeviceProfileChanged",
                 getDeviceProfile().toSmallString());

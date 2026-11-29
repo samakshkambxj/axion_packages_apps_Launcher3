@@ -90,6 +90,7 @@ internal fun HomeSettingsScreen(
                             AllAppsFoldersScreen(smartDrawer = true)
                         HomeSettingsRoutes.SEARCH -> SearchScreen(activity)
                         HomeSettingsRoutes.NOTIFICATIONS -> NotificationsScreen(activity)
+                        HomeSettingsRoutes.OVERSCROLL -> OverscrollScreen()
                         HomeSettingsRoutes.PRIVACY -> PrivacyScreen(activity)
                         HomeSettingsRoutes.BACKUP -> BackupScreen()
                         HomeSettingsRoutes.ABOUT -> AboutScreen()

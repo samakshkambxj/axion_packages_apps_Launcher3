@@ -107,6 +107,18 @@
     <string name="dock_search_provider_settings_title">Provider settings</string>
     <string name="dock_search_provider_settings_summary">Configure the selected dock search widget</string>
 
+    <!-- Overscroll physics -->
+    <string name="overscroll_settings_title">Overscroll physics</string>
+    <string name="overscroll_settings_summary">Tune bounce in the app drawer, widgets, pickers, and settings</string>
+    <string name="overscroll_stiffness_title">Stiffness</string>
+    <string name="overscroll_stiffness_summary">Higher values make the overscroll spring snap back faster</string>
+    <string name="overscroll_damping_title">Damping</string>
+    <string name="overscroll_damping_summary">Higher values reduce bounce when the list settles back</string>
+    <string name="overscroll_max_stretch_title">Max stretch</string>
+    <string name="overscroll_max_stretch_summary">How far the list can be pulled past its edge, as a percentage of its size</string>
+    <string name="overscroll_velocity_scale_title">Fling velocity scale</string>
+    <string name="overscroll_velocity_scale_summary">How strongly a fling at the edge feeds into the overscroll spring</string>
+
     <!-- Edit workspace -->
     <string name="settings_lock_layout_title">Lock layout</string>
     <string name="settings_lock_layout_summary_on">Icons and widgets can\'t be added, removed and moved on the homescreen</string>

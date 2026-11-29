@@ -80,4 +80,13 @@ internal fun GeneralScreen(
             )
         }
     }
+    PreferenceGroup {
+        item {
+            CategoryPreference(
+                titleRes = R.string.overscroll_settings_title,
+                summaryRes = R.string.overscroll_settings_summary,
+                onClick = { onNavigate(HomeSettingsRoutes.OVERSCROLL) },
+            )
+        }
+    }
 }

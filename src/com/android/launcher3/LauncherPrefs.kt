@@ -415,6 +415,12 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         @JvmField val HOTSEAT_QSB_HEIGHT = backedUpItem("pref_hotseat_qsb_height", true)
         @JvmField val HOTSEAT_BOTTOM_SPACE_DEFAULT =
             backedUpItem("pref_hotseat_bottom_space_default", true)
+        @JvmField val OVERSCROLL_STIFFNESS = backedUpItem("pref_overscroll_stiffness", 200)
+        @JvmField val OVERSCROLL_DAMPING_RATIO =
+            backedUpItem("pref_overscroll_damping_ratio", 50)
+        @JvmField val OVERSCROLL_MAX_STRETCH = backedUpItem("pref_overscroll_max_stretch", 15)
+        @JvmField val OVERSCROLL_VELOCITY_SCALE =
+            backedUpItem("pref_overscroll_velocity_scale", 60)
         @JvmField val WORK_EDU_STEP = backedUpItem("showed_work_profile_edu", 0)
         @JvmField
         val WORKSPACE_SIZE =

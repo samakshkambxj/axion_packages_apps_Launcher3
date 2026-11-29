@@ -35,6 +35,7 @@ internal object HomeSettingsRoutes {
     const val PRIVACY = "privacy"
     const val BACKUP = "backup"
     const val ABOUT = "about"
+    const val OVERSCROLL = "overscroll"
 
     fun fromRootKey(rootKey: String?): String? = when (rootKey) {
         null -> ROOT
@@ -169,6 +170,7 @@ internal fun parentRoute(route: String?): String? = when (route) {
     HomeSettingsRoutes.ABOUT -> HomeSettingsRoutes.ROOT
     HomeSettingsRoutes.NOTIFICATIONS,
     HomeSettingsRoutes.ICONS -> HomeSettingsRoutes.GENERAL
+    HomeSettingsRoutes.OVERSCROLL -> HomeSettingsRoutes.GENERAL
     HomeSettingsRoutes.HOME_GRID -> HomeSettingsRoutes.HOME
     HomeSettingsRoutes.ALL_APPS_FOLDERS,
     HomeSettingsRoutes.ALL_APPS_SMART_DRAWER -> HomeSettingsRoutes.ALL_APPS
@@ -187,6 +189,7 @@ internal fun routeTitle(route: String): Int = when (route) {
     HomeSettingsRoutes.ALL_APPS_SMART_DRAWER -> R.string.smart_drawer_folders_title
     HomeSettingsRoutes.SEARCH -> R.string.home_settings_search_title
     HomeSettingsRoutes.NOTIFICATIONS -> R.string.notifications_header
+    HomeSettingsRoutes.OVERSCROLL -> R.string.overscroll_settings_title
     HomeSettingsRoutes.PRIVACY -> R.string.home_settings_privacy_title
     HomeSettingsRoutes.BACKUP -> R.string.home_settings_backup_title
     HomeSettingsRoutes.ABOUT -> R.string.home_settings_about_title

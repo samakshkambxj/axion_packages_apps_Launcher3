@@ -103,6 +103,28 @@ internal fun GeneralScreen(
             )
         }
     }
+    PreferenceGroup(title = stringResource(R.string.navbar_category_title)) {
+        item {
+            BooleanPreference(
+                item = LauncherPrefs.NAVBAR_BURN_IN_PROTECTION,
+                titleRes = R.string.navbar_burn_in_protection_title,
+                summaryRes = R.string.navbar_burn_in_protection_summary,
+            )
+        }
+        item {
+            val burnInEnabled = rememberLauncherPreference(LauncherPrefs.NAVBAR_BURN_IN_PROTECTION)
+            IntSliderPreference(
+                item = LauncherPrefs.NAVBAR_BURN_IN_INTERVAL,
+                titleRes = R.string.navbar_burn_in_interval_title,
+                min = 15,
+                max = 300,
+                defaultValue = 60,
+                interval = 5,
+                enabled = burnInEnabled.value,
+                valueLabel = { stringResource(R.string.navbar_burn_in_interval_value, it) },
+            )
+        }
+    }
     PreferenceGroup {
         item {
             CategoryPreference(

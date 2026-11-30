@@ -353,4 +353,11 @@
     <string name="unlock_animation_off">Off</string>
     <string name="unlock_animation_ring">Ring</string>
     <string name="unlock_animation_reveal">Reveal</string>
+
+    <!-- Navbar burn-in protection -->
+    <string name="navbar_category_title">Navigation</string>
+    <string name="navbar_burn_in_protection_title">Navbar burn-in protection</string>
+    <string name="navbar_burn_in_protection_summary">Periodically shift the navigation handle to prevent display burn-in</string>
+    <string name="navbar_burn_in_interval_title">Shift interval</string>
+    <string name="navbar_burn_in_interval_value">%1$d s</string>
 </resources>

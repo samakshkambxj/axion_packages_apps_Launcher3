@@ -25,6 +25,7 @@ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCH
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
@@ -147,6 +148,12 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
 
     @Override
     public void assignMarginsAndBackgrounds(ViewGroup viewGroup) {
+        if (viewGroup.findViewById(R.id.system_shortcuts_container) != null) {
+            // The carousel layout paints a single surface behind the carousel and every option,
+            // so the rows themselves stay transparent and the popup reads as one card.
+            assignMarginsAndBackgrounds(viewGroup, Color.TRANSPARENT);
+            return;
+        }
         assignMarginsAndBackgrounds(viewGroup, mColors[0]);
         // last shortcut doesn't need bottom margin
         final int count = viewGroup.getChildCount() - 1;
@@ -210,15 +217,18 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
                 .inflate(layout, activityContext.getDragLayer(), false);
         popup.mTargetRect = targetRect;
         popup.setShouldAddArrow(shouldAddArrow);
-        final View wallpaperContainer = popup.findViewById(R.id.wallpaper_container);
-        if (wallpaperContainer != null) {
-            wallpaperContainer.getLayoutParams().width = width;
+        // All options live in a single rounded surface, matching the wallpaper carousel.
+        final View shortcutsContainer = popup.findViewById(R.id.system_shortcuts_container);
+        if (shortcutsContainer != null && width > 0) {
+            shortcutsContainer.getLayoutParams().width = width;
         }
 
         for (OptionItem item : items) {
             var deepLayout = hasCarousel
                     ? R.layout.wallpaper_options_popup_item : R.layout.system_shortcut;
-            DeepShortcutView view = popup.inflateAndAdd(deepLayout, popup);
+            ViewGroup target = hasCarousel && shortcutsContainer instanceof ViewGroup
+                    ? (ViewGroup) shortcutsContainer : popup;
+            DeepShortcutView view = popup.inflateAndAdd(deepLayout, target);
             if (width > 0) {
                 view.getLayoutParams().width = width;
             }
@@ -243,7 +253,7 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
         final Rect insets = activityContext.getDragLayer().getInsets();
         final int availableWidth = Math.max(1,
                 profile.getWidthPx() - insets.left - insets.right);
-        final float fraction = profile.isPhone() ? 0.80f : 0.50f;
+        final float fraction = (profile.isLandscape() || profile.isPhone()) ? 0.50f : 0.80f;
         return Math.min(availableWidth,
                 Math.max(minWidth, Math.min(maxWidth, (int) (availableWidth * fraction))));
     }

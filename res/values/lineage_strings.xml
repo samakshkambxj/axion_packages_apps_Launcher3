@@ -108,6 +108,8 @@
     <string name="dock_search_provider_settings_summary">Configure the selected dock search widget</string>
     <string name="search_bar_blur_title">Search bar blur</string>
     <string name="search_bar_blur_summary">Blur the wallpaper behind the search bar</string>
+    <string name="dock_theme_title">Themed icons</string>
+    <string name="dock_theme_summary">Use themed icons for search bar</string>
 
     <!-- Overscroll physics -->
     <string name="overscroll_settings_title">Overscroll physics</string>

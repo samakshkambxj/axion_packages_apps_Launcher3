@@ -41,6 +41,8 @@ import android.view.ViewGroup.MarginLayoutParams;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.ExtendedEditText;
 import com.android.launcher3.Insettable;
+import com.android.launcher3.LauncherPrefChangeListener;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.ActivityAllAppsContainerView;
@@ -48,7 +50,6 @@ import com.android.launcher3.allapps.AllAppsStore;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
 import com.android.launcher3.allapps.PrivateProfileManager;
 import com.android.launcher3.allapps.SearchUiManager;
-import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.search.SearchCallback;
 import com.android.launcher3.util.ApiWrapper;
 import com.android.launcher3.views.ActivityContext;
@@ -70,6 +71,13 @@ public class AppsSearchContainerLayout extends ExtendedEditText
 
     // The amount of pixels to shift down and overlap with the rest of the content.
     private final int mContentOverlap;
+
+    private final LauncherPrefChangeListener mPrefListener = key -> {
+        if (LauncherPrefs.DOCK_THEME.getSharedPrefKey().equals(key)) {
+            requestLayout();
+            invalidate();
+        }
+    };
 
     public AppsSearchContainerLayout(Context context) {
         this(context, null);
@@ -96,12 +104,14 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         mAppsView.getAppsStore().addUpdateListener(this);
+        LauncherPrefs.get(getContext()).addListener(mPrefListener, LauncherPrefs.DOCK_THEME);
     }
 
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         mAppsView.getAppsStore().removeUpdateListener(this);
+        LauncherPrefs.get(getContext()).removeListener(mPrefListener, LauncherPrefs.DOCK_THEME);
     }
 
     @Override
@@ -143,7 +153,7 @@ public class AppsSearchContainerLayout extends ExtendedEditText
         }
 
         boolean showQSB = Utilities.showQSB(getContext());
-        boolean isDockThemed = ThemeManager.INSTANCE.get(getContext()).isMonoThemeEnabled();
+        boolean isDockThemed = LauncherPrefs.DOCK_THEME.get(getContext());
         boolean hasGoogleApp = Utilities.isGSAEnabled(getContext());
 
         if (showQSB) {

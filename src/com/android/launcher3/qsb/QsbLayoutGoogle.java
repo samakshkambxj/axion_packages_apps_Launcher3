@@ -105,13 +105,14 @@ public class QsbLayoutGoogle extends FrameLayout
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
-        if (key.equals(LauncherPrefs.DOCK_MUSIC_SEARCH.getSharedPrefKey())) {
+        if (key.equals(LauncherPrefs.DOCK_MUSIC_SEARCH.getSharedPrefKey())
+                || key.equals(LauncherPrefs.DOCK_THEME.getSharedPrefKey())) {
             setIcons();
         }
     }
 
     private void setIcons() {
-        boolean isThemed = ThemeManager.INSTANCE.get(mContext).isMonoThemeEnabled();
+        boolean isThemed = LauncherPrefs.DOCK_THEME.get(mContext);
         boolean isMusicSearch = Utilities.isMusicSearchEnabled(mContext);
 
         mGoogleIcon.setImageResource(isThemed

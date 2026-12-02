@@ -337,6 +337,13 @@ internal fun SearchScreen(activity: Activity) {
         item {
             DockSearchProviderPreference(resumeVersion)
         }
+        item {
+            BooleanPreference(
+                item = LauncherPrefs.DOCK_THEME,
+                titleRes = R.string.dock_theme_title,
+                summaryRes = R.string.dock_theme_summary,
+            )
+        }
         if (dockSearchPreference.value) {
             item {
                 BooleanPreference(

@@ -207,8 +207,8 @@ public class BaseDepthController implements LauncherPrefChangeListener {
                 LauncherPrefsExt.LAUNCHER_BLUR_MIN_RADIUS_PCT,
                 LauncherPrefsExt.LAUNCHER_BLUR_MAX_RADIUS_PCT);
         float maxRadius = AxBlurConfig.getMaxBlurRadiusPx(mLauncher);
-        return Math.round(maxRadius
-                * radiusPct / (float) LauncherPrefsExt.LAUNCHER_BLUR_MAX_RADIUS_PCT);
+        // 100% is the reference strength; 200% doubles the base radius.
+        return Math.round(maxRadius * radiusPct / AxBlurConfig.BASE_BLUR_RADIUS_PCT);
     }
 
     /**

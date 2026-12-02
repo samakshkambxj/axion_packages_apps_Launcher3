@@ -19,7 +19,7 @@ import com.android.launcher3.util.Themes;
 
 public class QsbOuterDrawable extends Drawable {
     /** How much of the inner pill stays visible once the backdrop blur is drawn behind it. */
-    private static final float BLURRED_FILL_ALPHA = 0.45f;
+    public static final float BLURRED_FILL_ALPHA = 0.45f;
 
     private final Paint mPaint;
     private final RectF mRect;
@@ -53,6 +53,21 @@ public class QsbOuterDrawable extends Drawable {
 
     public int getOpacityPercent() {
         return mOpacity;
+    }
+
+    /**
+     * Colour of the inner pill, already faded while the backdrop blur is drawn behind it.
+     *
+     * Views that paint their own share of the search bar surface (the AI mode button) tint
+     * themselves with this so every element fades by the same amount.
+     */
+    public int getInnerFillColor() {
+        int fillColor = Themes.getAttrColor(mContext, com.android.launcher3.R.attr.qsbFillColor);
+        if (mBlurActive) {
+            int fillAlpha = Math.round(Color.alpha(fillColor) * BLURRED_FILL_ALPHA);
+            fillColor = (fillColor & 0x00FFFFFF) | (fillAlpha << 24);
+        }
+        return fillColor;
     }
 
     @Override
@@ -97,12 +112,7 @@ public class QsbOuterDrawable extends Drawable {
                 bounds.bottom - padding
         );
 
-        int fillColor = Themes.getAttrColor(mContext, com.android.launcher3.R.attr.qsbFillColor);
-        if (mBlurActive) {
-            // Axion's fill is opaque, so fade the pill while the backdrop blur is drawn behind it.
-            int fillAlpha = Math.round(Color.alpha(fillColor) * BLURRED_FILL_ALPHA);
-            fillColor = (fillColor & 0x00FFFFFF) | (fillAlpha << 24);
-        }
+        int fillColor = getInnerFillColor();
         mPaint.setColor(fillColor);
 
         RectF innerRect = new RectF(innerBounds);

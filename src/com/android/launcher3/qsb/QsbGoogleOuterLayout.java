@@ -6,8 +6,8 @@
 package com.android.launcher3.qsb;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
-import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.CrossWindowBlurListeners;
 import android.view.View;
@@ -19,6 +19,7 @@ import androidx.annotation.Nullable;
 import com.android.launcher3.LauncherPrefChangeListener;
 import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.LauncherPrefsExt;
+import com.android.launcher3.R;
 import com.android.launcher3.Reorderable;
 import com.android.launcher3.graphics.AxBackdropBlurSurface;
 import com.android.launcher3.graphics.ThemeManager;
@@ -43,9 +44,12 @@ public class QsbGoogleOuterLayout extends FrameLayout
     private boolean mBlurDrawn;
     private boolean mCrossWindowBlurEnabled;
 
+    /** Draws its own share of the search bar surface and has to fade with the inner pill. */
+    private View mAiModeButton;
+
     private final Consumer<Boolean> mCrossWindowBlurListener =
             this::onCrossWindowBlurEnabledChanged;
-    private final ThemeManager.ThemeChangeListener mThemeChangeListener = this::postInvalidate;
+    private final ThemeManager.ThemeChangeListener mThemeChangeListener = this::onThemeChanged;
 
     public QsbGoogleOuterLayout(@NonNull Context context) {
         this(context, null);
@@ -68,6 +72,31 @@ public class QsbGoogleOuterLayout extends FrameLayout
         if (getBackground() == null) {
             setBackground(new QsbOuterDrawable(getContext()));
         }
+        mAiModeButton = findViewById(R.id.ai_mode_button);
+        applyInnerFillTint();
+    }
+
+    private void onThemeChanged() {
+        postInvalidate();
+        applyInnerFillTint();
+    }
+
+    /**
+     * Keeps the AI mode button's surface in sync with the inner pill, so both fade by the same
+     * amount while the backdrop blur is drawn behind them.
+     */
+    private void applyInnerFillTint() {
+        if (mAiModeButton == null) return;
+        if (!(getBackground() instanceof QsbOuterDrawable outerDrawable)) return;
+        mAiModeButton.setBackgroundTintList(
+                ColorStateList.valueOf(outerDrawable.getInnerFillColor()));
+    }
+
+    private void setBlurActive(boolean active) {
+        if (!(getBackground() instanceof QsbOuterDrawable outerDrawable)) return;
+        if (outerDrawable.isBlurActive() == active) return;
+        outerDrawable.setBlurActive(active);
+        applyInnerFillTint();
     }
 
     @Override
@@ -156,9 +185,7 @@ public class QsbGoogleOuterLayout extends FrameLayout
     private void hideBlur() {
         if (mBlurDrawn) {
             mBlurDrawn = false;
-            if (getBackground() instanceof QsbOuterDrawable outerDrawable) {
-                outerDrawable.setBlurActive(false);
-            }
+            setBlurActive(false);
             invalidate();
         }
     }
@@ -180,9 +207,7 @@ public class QsbGoogleOuterLayout extends FrameLayout
                 cornerRadius);
         if (mBlurDrawn != blurDrawn) {
             mBlurDrawn = blurDrawn;
-            if (getBackground() instanceof QsbOuterDrawable outerDrawable) {
-                outerDrawable.setBlurActive(blurDrawn);
-            }
+            setBlurActive(blurDrawn);
             invalidate();
         }
     }

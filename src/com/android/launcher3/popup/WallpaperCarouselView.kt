@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.R
 import com.android.launcher3.data.wallpaper.Wallpaper
@@ -25,6 +26,7 @@ import com.android.launcher3.util.Themes
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.views.IconFrame
 import java.io.File
+import kotlin.math.max
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -120,7 +122,10 @@ class WallpaperCarouselView @JvmOverloads constructor(
         wallpapers.forEachIndexed { index, wallpaper ->
             val cardView = createCardView(index, margin, wallpaper)
             addView(cardView)
-            loadWallpaperImage(wallpaper, cardView, index == currentItemIndex)
+            // Add the preview view up front so a card is never an empty surface while (or if)
+            // the bitmap fails to decode.
+            val imageView = createImageView(cardView)
+            loadWallpaperImage(wallpaper, imageView, cardView, index == currentItemIndex)
         }
         loadingView.visibility = GONE
     }
@@ -145,6 +150,8 @@ class WallpaperCarouselView @JvmOverloads constructor(
     ): CardView {
         return CardView(context).apply {
             radius = Themes.getDialogCornerRadius(context) / 2
+            // Neutral surface tint so a card still reads as a card if its preview is missing.
+            setCardBackgroundColor(ColorUtils.setAlphaComponent(Themes.getColorAccent(context), 0x40))
             layoutParams = LayoutParams(
                 0,
                 LayoutParams.MATCH_PARENT,
@@ -167,40 +174,67 @@ class WallpaperCarouselView @JvmOverloads constructor(
         }
     }
 
-    private fun loadWallpaperImage(wallpaper: Wallpaper, cardView: CardView, isCurrent: Boolean) {
-        val path = wallpaper.imagePath
-        scope.launch {
-            val bitmap =
-                withContext(Dispatchers.IO) {
-                    try {
-                        val file = File(path)
-                        if (!file.exists() || !file.canRead()) return@withContext null
-                        val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
-                        BitmapFactory.decodeFile(file.path, opts)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Unable to decode wallpaper preview", e)
-                        null
-                    }
-                }
-            if (!isAttachedToWindow || cardView.parent !== this) return@launch
-            if (bitmap != null) addImageView(cardView, bitmap, isCurrent)
+    private fun createImageView(cardView: CardView): ImageView {
+        return ImageView(context).apply {
+            layoutParams =
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                )
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_deepshortcut_placeholder))
+            alpha = 1f
+            cardView.addView(this)
         }
     }
 
-    private fun addImageView(cardView: CardView, bitmap: Bitmap, isCurrent: Boolean) {
-        val imageView = ImageView(context).apply {
-            setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_deepshortcut_placeholder))
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            alpha = 1f
+    private fun loadWallpaperImage(
+        wallpaper: Wallpaper,
+        imageView: ImageView,
+        cardView: CardView,
+        isCurrent: Boolean,
+    ) {
+        val path = wallpaper.imagePath
+        scope.launch {
+            val bitmap = withContext(Dispatchers.IO) { decodePreview(path) }
+            // Note: `this` inside launch is the CoroutineScope, so compare against the view.
+            if (!isAttachedToWindow || cardView.parent !== this@WallpaperCarouselView) return@launch
+            if (bitmap != null) {
+                imageView.setImageBitmap(bitmap)
+                imageView.alpha = 0f
+                imageView.animate().alpha(1f).setDuration(200L).start()
+            } else {
+                Log.w(TAG, "No preview available for $path")
+            }
+            if (isCurrent) {
+                addIconFrameToCenter(cardView)
+            }
         }
-        cardView.addView(imageView)
-        imageView.alpha = 0f
-        imageView.setImageBitmap(bitmap)
-        imageView.animate().alpha(1f).setDuration(200L).start()
-        if (isCurrent) {
-            addIconFrameToCenter(cardView)
+    }
+
+    private fun decodePreview(path: String): Bitmap? {
+        return try {
+            val file = File(path)
+            if (!file.exists() || !file.canRead()) return null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, bounds)
+            val target =
+                max(
+                        resources.displayMetrics.widthPixels,
+                        resources.displayMetrics.heightPixels,
+                    )
+                    .coerceAtLeast(1)
+            var sample = 1
+            while (bounds.outWidth / sample > target || bounds.outHeight / sample > target) {
+                sample *= 2
+            }
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            BitmapFactory.decodeFile(file.path, opts)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Unable to decode wallpaper preview", e)
+            null
         }
     }
 

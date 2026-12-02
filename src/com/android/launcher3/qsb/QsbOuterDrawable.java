@@ -7,6 +7,7 @@ package com.android.launcher3.qsb;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
@@ -17,6 +18,9 @@ import android.graphics.drawable.Drawable;
 import com.android.launcher3.util.Themes;
 
 public class QsbOuterDrawable extends Drawable {
+    /** How much of the inner pill stays visible once the backdrop blur is drawn behind it. */
+    private static final float BLURRED_FILL_ALPHA = 0.45f;
+
     private final Paint mPaint;
     private final RectF mRect;
     private final Context mContext;
@@ -94,6 +98,11 @@ public class QsbOuterDrawable extends Drawable {
         );
 
         int fillColor = Themes.getAttrColor(mContext, com.android.launcher3.R.attr.qsbFillColor);
+        if (mBlurActive) {
+            // Axion's fill is opaque, so fade the pill while the backdrop blur is drawn behind it.
+            int fillAlpha = Math.round(Color.alpha(fillColor) * BLURRED_FILL_ALPHA);
+            fillColor = (fillColor & 0x00FFFFFF) | (fillAlpha << 24);
+        }
         mPaint.setColor(fillColor);
 
         RectF innerRect = new RectF(innerBounds);

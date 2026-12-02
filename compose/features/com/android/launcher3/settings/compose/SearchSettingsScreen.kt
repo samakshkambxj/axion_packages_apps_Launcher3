@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.ListPreference
 import com.android.axion.compose.preferences.PreferenceGroup
+import com.android.axion.compose.preferences.SwitchPreference
 import com.android.axion.util.PackageManagerUtils
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherPrefs
@@ -317,6 +318,8 @@ internal fun SearchScreen(activity: Activity) {
     val context = LocalContext.current
     val resumeVersion = rememberResumeVersion()
     val dockSearchPreference = rememberLauncherPreference(LauncherPrefsExt.HOTSEAT_SEARCH_BAR)
+    val qsbStyleGoogle = rememberLauncherPreference(LauncherPrefs.QSB_STYLE_GOOGLE)
+    val launcherBlurEnabled = rememberLauncherPreference(LauncherPrefsExt.LAUNCHER_BLUR_ENABLED)
     val dockSearchProviderPreference = rememberLauncherPreference(
         LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER,
     )
@@ -343,6 +346,18 @@ internal fun SearchScreen(activity: Activity) {
                     // The hotseat inflates its search bar layout in its constructor.
                     onChanged = { LauncherAppState.needsRestart = true },
                 )
+            }
+            if (qsbStyleGoogle.value) {
+                item {
+                    val searchBarBlur = rememberLauncherPreference(LauncherPrefs.SEARCH_BAR_BLUR)
+                    SwitchPreference(
+                        title = stringResource(R.string.search_bar_blur_title),
+                        summary = stringResource(R.string.search_bar_blur_summary),
+                        checked = searchBarBlur.value,
+                        onCheckedChange = searchBarBlur.onChange,
+                        enabled = launcherBlurEnabled.value,
+                    )
+                }
             }
             item {
                 BooleanPreference(

@@ -30,8 +30,8 @@ import androidx.annotation.Nullable;
 import com.android.launcher3.uioverrides.QuickstepLauncher;
 import com.android.quickstep.SystemUiProxy;
 
-public final class LunarisBarAnimation {
-    private LunarisBarAnimation() {}
+public final class AxBarAnimation {
+    private AxBarAnimation() {}
 
     @Nullable
     public static RectF getTarget(QuickstepLauncher launcher, RemoteAnimationTarget target) {
@@ -48,7 +48,7 @@ public final class LunarisBarAnimation {
                         && target.taskInfo.pictureInPictureParams.isAutoEnterEnabled())) {
             return null;
         }
-        Rect bounds = SystemUiProxy.INSTANCE.get(launcher).getLunarisBarTarget(
+        Rect bounds = SystemUiProxy.INSTANCE.get(launcher).getAxBarTarget(
                 target.taskInfo.topActivity.getPackageName(), target.taskInfo.userId,
                 display.getDisplayId(), display.getRotation());
         if (bounds == null || bounds.isEmpty()) return null;

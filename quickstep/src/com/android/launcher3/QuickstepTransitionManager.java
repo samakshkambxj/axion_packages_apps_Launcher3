@@ -153,7 +153,7 @@ import com.android.launcher3.widget.LauncherAppWidgetHostView;
 import com.android.quickstep.LauncherBackAnimationController;
 import com.android.quickstep.RemoteAnimationTargets;
 import com.android.quickstep.SystemUiProxy;
-import com.android.quickstep.util.LunarisBarAnimation;
+import com.android.quickstep.util.AxBarAnimation;
 import com.android.quickstep.TaskViewUtils;
 import com.android.quickstep.util.AlreadyStartedBackAnimState;
 import com.android.quickstep.util.AnimatorBackState;
@@ -1700,12 +1700,12 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
                 @Override
                 protected float getWindowAlpha(float progress) {
-                    return LunarisBarAnimation.getWindowAlpha(progress);
+                    return AxBarAnimation.getWindowAlpha(progress);
                 }
 
                 @Override
                 public float getCornerRadius(float progress) {
-                    return LunarisBarAnimation.getCornerRadius(
+                    return AxBarAnimation.getCornerRadius(
                             startWindowCornerRadius, islandTarget.height() / 2f, progress);
                 }
             });
@@ -1882,7 +1882,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                 && getRotationChange(appTargets) == 0) {
             for (RemoteAnimationTarget target : appTargets) {
                 if (target.mode == MODE_CLOSING) {
-                    islandTarget = LunarisBarAnimation.getTarget(mLauncher, target);
+                    islandTarget = AxBarAnimation.getTarget(mLauncher, target);
                     break;
                 }
             }

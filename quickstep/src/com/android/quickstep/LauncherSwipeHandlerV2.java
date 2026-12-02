@@ -54,7 +54,7 @@ import com.android.launcher3.widget.LauncherAppWidgetHostView;
 import com.android.quickstep.GestureState.GestureEndTarget;
 import com.android.quickstep.util.ActiveGestureLog;
 import com.android.quickstep.util.AxScalingWorkspaceRevealAnim;
-import com.android.quickstep.util.LunarisBarAnimation;
+import com.android.quickstep.util.AxBarAnimation;
 import com.android.quickstep.util.RectFSpringAnim;
 import com.android.quickstep.util.TaskViewSimulator;
 import com.android.quickstep.views.FloatingWidgetView;
@@ -195,7 +195,7 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
         RectF islandTarget = !mHandOffAnimationToHome && !appCanEnterPip && !mIsSwipeForSplit
                 && !mIsSwipingPipToHome && targetTaskView == null
                 && mRemoteTargetHandles.length == 1
-                ? LunarisBarAnimation.getTarget(mContainer, runningTaskTarget) : null;
+                ? AxBarAnimation.getTarget(mContainer, runningTaskTarget) : null;
         if (islandTarget != null) {
             return new LauncherHomeAnimationFactory() {
                 @Override
@@ -211,13 +211,13 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
                 @Override
                 protected float getWindowCornerRadius(float progress) {
                     float startRadius = QuickStepContract.getWindowCornerRadius(mContainer);
-                    return LunarisBarAnimation.getCornerRadius(
+                    return AxBarAnimation.getCornerRadius(
                             startRadius, islandTarget.height() / 2f, progress);
                 }
 
                 @Override
                 protected float getWindowAlpha(float progress) {
-                    return LunarisBarAnimation.getWindowAlpha(progress);
+                    return AxBarAnimation.getWindowAlpha(progress);
                 }
             };
         }

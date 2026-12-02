@@ -63,7 +63,6 @@ import com.android.quickstep.views.TaskView;
 import com.android.systemui.shared.recents.model.Task;
 import com.android.systemui.shared.recents.model.ThumbnailData;
 import com.android.systemui.shared.system.InputConsumerController;
-import com.android.systemui.shared.system.QuickStepContract;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -197,22 +196,15 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
                 && mRemoteTargetHandles.length == 1
                 ? AxBarAnimation.getTarget(mContainer, runningTaskTarget) : null;
         if (islandTarget != null) {
-            return new LauncherHomeAnimationFactory() {
+            return new LauncherHomeAnimationFactory(false) {
                 @Override
                 public RectF getWindowTargetRect() {
                     return islandTarget;
                 }
 
                 @Override
-                public boolean isWidget() {
-                    return true;
-                }
-
-                @Override
-                protected float getWindowCornerRadius(float progress) {
-                    float startRadius = QuickStepContract.getWindowCornerRadius(mContainer);
-                    return AxBarAnimation.getCornerRadius(
-                            startRadius, islandTarget.height() / 2f, progress);
+                public float getEndRadius(RectF cropRectF) {
+                    return islandTarget.height() / 2f;
                 }
 
                 @Override

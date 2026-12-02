@@ -1694,11 +1694,6 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             anim.addOnUpdateListener(new SpringAnimRunner(targets, targetRect,
                     closingWindowStartRect, closingWindowOriginalRect, startWindowCornerRadius) {
                 @Override
-                protected boolean isWidget() {
-                    return true;
-                }
-
-                @Override
                 protected float getWindowAlpha(float progress) {
                     return AxBarAnimation.getWindowAlpha(progress);
                 }
